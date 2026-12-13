@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ระบบจัดการห้องเช่า (rental-line)
 
-## Getting Started
+เก็บค่าเช่า ค่าน้ำ ค่าไฟ ผ่าน LINE OA: ผู้เช่าลงทะเบียนผ่าน LIFF, รับบิลพร้อม QR PromptPay ที่ระบุยอด, ส่งสลิปในแชทแล้วระบบตรวจกับ SlipOK ให้อัตโนมัติ เจ้าของดูแดชบอร์ดและจัดการทุกอย่างผ่านเว็บหลังบ้าน
 
-First, run the development server:
+Stack: Next.js 16 (App Router) · Supabase (Postgres + Storage) · Vercel (hosting + cron) · LINE Messaging API + LIFF · SlipOK
+
+## เฟส 1 มีอะไรบ้าง
+
+- หลังบ้าน `/admin`: แดชบอร์ด (ห้องว่าง/มีผู้เช่า, จ่ายแล้ว/ค้าง, กราฟ 1/3/12 เดือน, แยกตามตึก), ทรัพย์สินหลายตึก/คอนโด/บ้าน, ห้องราคาไม่เท่ากัน, สัญญาเช่า + รหัสเชิญ, จดมิเตอร์, บิล, รับเงินสด, ยกเว้นค่าปรับ, คิวสลิปรอตรวจ
+- ค่าน้ำ/ค่าไฟตั้งแยกต่อทรัพย์สิน: ไม่เก็บ, มิเตอร์ตรง (ผู้เช่าจ่ายการไฟฟ้า/ประปาเอง), มิเตอร์รวม (จดมิเตอร์ย่อย × อัตรา + ขั้นต่ำ), เหมาจ่าย พร้อมบันทึกบิลรวมเพื่อดูส่วนต่าง
+- การแจ้งเตือน: กำหนดวันเองได้ เช่น `-3, 0, 1, 7` (3 วันก่อน, วันครบกำหนด, 1 และ 7 วันหลัง) และเวลาส่ง
+- ค่าปรับ: ช่วงผ่อนผัน, เหมา, ต่อวัน, เพดาน QR อัปเดตยอดตามค่าปรับอัตโนมัติ
+- LIFF: `/liff/register` ลงทะเบียน + ยินยอม PDPA, `/liff/bills` ดูบิลและ QR
+- Cron รายชั่วโมง `/api/cron/daily`: ออกบิลในวันออกบิล, ส่งบิล, คิดค่าปรับ, ส่งเตือน
+
+ยังไม่มีในเฟสนี้: อัปโหลดบัตรประชาชนและเซ็นสัญญา (เฟส 2), รายงาน Excel และแจ้งซ่อม (เฟส 3)
+
+## ตั้งค่าครั้งแรก
+
+1. **Supabase**: สร้างโปรเจกต์ (เลือก region Singapore) แล้วรัน `supabase/migrations/0001_init.sql` ใน SQL Editor
+2. **LINE**: ที่ [LINE Developers Console](https://developers.line.biz/console/)
+   - Messaging API channel ของ LINE OA: เอา Channel secret และ Channel access token, ตั้ง Webhook URL เป็น `https://<app>/api/line/webhook` แล้วเปิด Use webhook, ปิดข้อความตอบกลับอัตโนมัติใน LINE OA Manager
+   - LINE Login channel: สร้าง LIFF app ขนาด Full, Endpoint URL = `https://<app>/liff`, scope `openid` + `profile`
+3. **SlipOK**: สมัคร, สร้างสาขาและผูกบัญชี PromptPay ที่รับเงิน, เอา Branch ID และ API key
+4. **Vercel**: import repo นี้, ใส่ environment variables ตาม `.env.example`, deploy (cron ใน `vercel.json` ทำงานอัตโนมัติ)
+5. เข้า `https://<app>/login` ด้วย `ADMIN_PASSWORD` → เพิ่มทรัพย์สิน → เพิ่มห้อง → สร้างสัญญา → ส่งรหัสเชิญให้ผู้เช่า
+
+## พัฒนาในเครื่อง
 
 ```bash
+cp .env.example .env.local   # ใส่ค่า
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test                     # เทสต์ตรรกะบิล ค่าปรับ การเตือน QR PromptPay และการจับคู่สลิป
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

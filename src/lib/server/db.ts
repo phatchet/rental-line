@@ -1,0 +1,26 @@
+import "server-only";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+
+let client: SupabaseClient | null = null;
+
+/** Supabase client ด้วย service role key ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น */
+export function db(): SupabaseClient {
+  if (!client) {
+    const url = process.env.SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) throw new Error("ยังไม่ได้ตั้ง SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY");
+    client = createClient(url, key, { auth: { persistSession: false } });
+  }
+  return client;
+}
+
+/** โยน error ถ้า query ล้มเหลว คืน data */
+export function must<T>(res: { data: T | null; error: { message: string } | null }): T {
+  if (res.error) throw new Error(res.error.message);
+  return res.data as T;
+}
+
+export function appUrl(path = ""): string {
+  const base = process.env.APP_URL ?? "http://localhost:3000";
+  return base.replace(/\/$/, "") + path;
+}
