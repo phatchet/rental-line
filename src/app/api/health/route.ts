@@ -24,7 +24,11 @@ export async function GET() {
   const problems: string[] = [];
   for (const [k, ok] of Object.entries(env)) if (!ok && k !== "APP_URL") problems.push(`ยังไม่ได้ตั้ง ${k}`);
   if ((process.env.SESSION_SECRET ?? "").length < 32) problems.push("SESSION_SECRET ต้องยาวอย่างน้อย 32 ตัวอักษร");
-  if (!process.env.NEXT_PUBLIC_LIFF_ID) problems.push("ยังไม่ได้ตั้ง NEXT_PUBLIC_LIFF_ID (ตั้งแล้วต้อง Redeploy)");
+  const liffId = process.env.NEXT_PUBLIC_LIFF_ID;
+  if (!liffId) problems.push("ยังไม่ได้ตั้ง NEXT_PUBLIC_LIFF_ID (ตั้งแล้วต้อง Redeploy)");
+  else if (process.env.LINE_LOGIN_CHANNEL_ID && liffId.split("-")[0] !== process.env.LINE_LOGIN_CHANNEL_ID.trim()) {
+    problems.push(`LINE_LOGIN_CHANNEL_ID ต้องเป็น ${liffId.split("-")[0]} (Channel ID ของ LINE Login ที่มี LIFF) ไม่ใช่ของ Messaging API`);
+  }
 
   let database = "ไม่ได้ตรวจ";
   if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {

@@ -55,8 +55,20 @@ export async function verifyIdToken(idToken: string): Promise<{ sub: string; nam
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ id_token: idToken, client_id: clientId }),
   });
-  if (!res.ok) throw new Error("ID token ไม่ถูกต้อง");
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { error_description?: string };
+    throw new Error(err.error_description ?? `verify ${res.status}`);
+  }
   return res.json();
 }
 
 export const text = (t: string): LineMessage => ({ type: "text", text: t });
+
+/** ข้อความภาษาไทยเมื่อยืนยัน ID token ไม่ผ่าน พร้อมสาเหตุจาก LINE */
+export function lineAuthError(e: unknown): string {
+  const reason = (e as Error)?.message ?? "";
+  if (/expired/i.test(reason)) return "เซสชัน LINE หมดอายุ กรุณาปิดหน้านี้แล้วเปิดลิงก์จาก LINE ใหม่ (expired)";
+  if (/client_id|audience|aud/i.test(reason))
+    return `LINE_LOGIN_CHANNEL_ID ไม่ตรงกับ channel ของ LIFF (${reason})`;
+  return `ยืนยันตัวตน LINE ไม่สำเร็จ กรุณาเปิดจาก LINE อีกครั้ง (${reason})`;
+}

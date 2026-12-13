@@ -1,6 +1,6 @@
 import { outstanding } from "@/lib/billing";
 import { db } from "@/lib/server/db";
-import { verifyIdToken } from "@/lib/server/line";
+import { lineAuthError, verifyIdToken } from "@/lib/server/line";
 
 // รายการบิลของผู้เช่า (หน้า LIFF)
 export async function POST(req: Request) {
@@ -9,8 +9,8 @@ export async function POST(req: Request) {
   let sub: string;
   try {
     sub = (await verifyIdToken(idToken)).sub;
-  } catch {
-    return Response.json({ error: "ยืนยันตัวตน LINE ไม่สำเร็จ" }, { status: 401 });
+  } catch (e) {
+    return Response.json({ error: lineAuthError(e) }, { status: 401 });
   }
   const { data: tenant } = await db().from("tenants").select("id, full_name").eq("line_user_id", sub).single();
   if (!tenant) return Response.json({ registered: false, invoices: [] });

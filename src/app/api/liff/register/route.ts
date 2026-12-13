@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { db, must } from "@/lib/server/db";
-import { push, text, verifyIdToken } from "@/lib/server/line";
+import { lineAuthError, push, text, verifyIdToken } from "@/lib/server/line";
 import { sendInvoice } from "@/lib/server/billing-service";
 
 const Body = z.object({
@@ -20,8 +20,8 @@ export async function POST(req: Request) {
   let profile;
   try {
     profile = await verifyIdToken(body.idToken);
-  } catch {
-    return Response.json({ error: "ยืนยันตัวตน LINE ไม่สำเร็จ กรุณาเปิดจาก LINE อีกครั้ง" }, { status: 401 });
+  } catch (e) {
+    return Response.json({ error: lineAuthError(e) }, { status: 401 });
   }
 
   const { data: lease } = await db()
