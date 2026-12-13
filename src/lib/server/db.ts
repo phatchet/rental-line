@@ -21,6 +21,8 @@ export function must<T>(res: { data: T | null; error: { message: string } | null
 }
 
 export function appUrl(path = ""): string {
-  const base = process.env.APP_URL ?? "http://localhost:3000";
-  return base.replace(/\/$/, "") + path;
+  // APP_URL ควรเป็นโดเมนเปล่า เช่น https://rental-line.vercel.app (ตัด /liff ที่ใส่เกินมาออก)
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const base = process.env.APP_URL || (vercel ? `https://${vercel}` : "http://localhost:3000");
+  return base.replace(/\/+$/, "").replace(/\/liff$/, "") + path;
 }
