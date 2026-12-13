@@ -25,9 +25,10 @@ export default async function PropertyPage({ params }: PageProps<"/admin/propert
 
       <section className="card space-y-3">
         <h2 className="font-medium">ห้อง ({units.length})</h2>
+        <p className="text-xs text-slate-500">กดที่ห้องเพื่อสร้างสัญญาเช่าและรับรหัสเชิญส่งให้ผู้เช่าลงทะเบียนผ่าน LINE</p>
         <table className="table">
           <thead>
-            <tr><th>ห้อง</th><th>ชั้น</th><th>ราคาตั้งต้น</th><th>สถานะ</th></tr>
+            <tr><th>ห้อง</th><th>ชั้น</th><th>ราคาตั้งต้น</th><th>สถานะ</th><th>สัญญา / ผู้เช่า</th></tr>
           </thead>
           <tbody>
             {units.map((u) => (
@@ -36,6 +37,11 @@ export default async function PropertyPage({ params }: PageProps<"/admin/propert
                 <td>{u.floor ?? "-"}</td>
                 <td>{baht(u.base_rent)}</td>
                 <td><Badge map={UNIT_STATUS} value={u.status} /></td>
+                <td>
+                  <Link className={u.status === "vacant" ? "btn !px-3 !py-1" : "btn-light"} href={`/admin/units/${u.id}`}>
+                    {u.status === "vacant" ? "+ สร้างสัญญา" : u.status === "reserved" ? "ดูรหัสเชิญ" : "จัดการ"}
+                  </Link>
+                </td>
               </tr>
             ))}
           </tbody>
