@@ -6,12 +6,23 @@ let client: SupabaseClient | null = null;
 /** Supabase client ด้วย service role key ใช้ฝั่งเซิร์ฟเวอร์เท่านั้น */
 export function db(): SupabaseClient {
   if (!client) {
-    const url = process.env.SUPABASE_URL;
+    const url = supabaseUrl();
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!url || !key) throw new Error("ยังไม่ได้ตั้ง SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY");
     client = createClient(url, key, { auth: { persistSession: false } });
   }
   return client;
+}
+
+/** SUPABASE_URL ต้องเป็นโดเมนเปล่า เช่น https://xxxx.supabase.co ตัด /rest/v1 หรือ / ท้ายที่ใส่เกินออก */
+export function supabaseUrl(): string | undefined {
+  const raw = process.env.SUPABASE_URL?.trim();
+  if (!raw) return undefined;
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return raw;
+  }
 }
 
 /** โยน error ถ้า query ล้มเหลว คืน data */

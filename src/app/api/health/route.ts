@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { appUrl, db } from "@/lib/server/db";
+import { appUrl, db, supabaseUrl } from "@/lib/server/db";
 
 // ตรวจการตั้งค่าหลัง deploy: เปิด https://<โดเมน>/api/health
 // แสดงแค่ว่าตั้งค่าแล้วหรือยัง ไม่แสดงค่าลับ
@@ -33,7 +33,11 @@ export async function GET() {
   let database = "ไม่ได้ตรวจ";
   if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
     try {
-      const { error } = await db().from("properties").select("id", { head: true, count: "exact" });
+      const raw = process.env.SUPABASE_URL!.trim().replace(/\/+$/, "");
+      if (raw !== supabaseUrl()) {
+        problems.push(`SUPABASE_URL ควรเป็น ${supabaseUrl()} (ไม่ต้องมี path ต่อท้าย) ระบบตัดให้อัตโนมัติแล้ว แต่ควรแก้ใน Vercel ด้วย`);
+      }
+      const { error } = await db().from("properties").select("id").limit(1);
       database = error ? `ผิดพลาด: ${error.message}` : "ok";
       if (error) problems.push(error.code === "42P01" || /does not exist|schema cache/.test(error.message)
         ? "ยังไม่ได้รัน supabase/migrations/0001_init.sql"
