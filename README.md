@@ -11,7 +11,7 @@ Stack: Next.js 16 (App Router) · Supabase (Postgres + Storage) · Vercel (hosti
 - การแจ้งเตือน: กำหนดวันเองได้ เช่น `-3, 0, 1, 7` (3 วันก่อน, วันครบกำหนด, 1 และ 7 วันหลัง) และเวลาส่ง
 - ค่าปรับ: ช่วงผ่อนผัน, เหมา, ต่อวัน, เพดาน QR อัปเดตยอดตามค่าปรับอัตโนมัติ
 - LIFF: `/liff/register` ลงทะเบียน + ยินยอม PDPA, `/liff/bills` ดูบิลและ QR
-- Cron รายชั่วโมง `/api/cron/daily`: ออกบิลในวันออกบิล, ส่งบิล, คิดค่าปรับ, ส่งเตือน
+- Cron วันละครั้ง 09:00 น. `/api/cron/daily` (รองรับ Vercel Hobby ฟรี): ออกบิลในวันออกบิล, ส่งบิล, คิดค่าปรับ, ส่งเตือน ถ้าใช้ Vercel Pro เปลี่ยน schedule ใน `vercel.json` เป็น `0 * * * *` และตั้ง `CRON_HOURLY=1` เพื่อให้ส่งตามเวลาที่ตั้งไว้ในแต่ละทรัพย์สิน
 
 ยังไม่มีในเฟสนี้: อัปโหลดบัตรประชาชนและเซ็นสัญญา (เฟส 2), รายงาน Excel และแจ้งซ่อม (เฟส 3)
 
@@ -22,7 +22,7 @@ Stack: Next.js 16 (App Router) · Supabase (Postgres + Storage) · Vercel (hosti
    - Messaging API channel ของ LINE OA: เอา Channel secret และ Channel access token, ตั้ง Webhook URL เป็น `https://<app>/api/line/webhook` แล้วเปิด Use webhook, ปิดข้อความตอบกลับอัตโนมัติใน LINE OA Manager
    - LINE Login channel: สร้าง LIFF app ขนาด Full, Endpoint URL = `https://<app>/liff`, scope `openid` + `profile`
 3. **SlipOK**: สมัคร, สร้างสาขาและผูกบัญชี PromptPay ที่รับเงิน, เอา Branch ID และ API key
-4. **Vercel**: import repo นี้, ใส่ environment variables ตาม `.env.example`, deploy (cron ใน `vercel.json` ทำงานอัตโนมัติ)
+4. **Vercel**: import repo นี้, ใส่ environment variables ตาม `.env.example`, deploy (cron ใน `vercel.json` ทำงานอัตโนมัติวันละครั้ง ใช้แพ็กเกจ Hobby ฟรีได้)
 5. เข้า `https://<app>/login` ด้วย `ADMIN_PASSWORD` → เพิ่มทรัพย์สิน → เพิ่มห้อง → สร้างสัญญา → ส่งรหัสเชิญให้ผู้เช่า
 
 ## พัฒนาในเครื่อง
