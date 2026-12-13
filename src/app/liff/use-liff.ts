@@ -20,7 +20,7 @@ export function useLiff(): LiffState {
       }
       // LIFF เก็บ ID token ไว้ข้ามการเปิด ถ้าหมดอายุให้ล็อกอินใหม่
       const decoded = liff.getDecodedIDToken();
-      if (decoded && decoded.exp * 1000 < Date.now() + 60_000) {
+      if (decoded?.exp && decoded.exp * 1000 < Date.now() + 60_000) {
         liff.logout();
         liff.login({ redirectUri: window.location.href });
         return;
