@@ -173,10 +173,10 @@ function BarChart({ data }: { data: { period: string; billed: number; collected:
         return (
           <g key={d.period}>
             <rect x={cx - bw - 1} y={y(d.billed)} width={bw} height={H - bottom - y(d.billed)} fill="#cbd5e1" rx="2">
-              <title>เรียกเก็บ {baht(d.billed)}</title>
+              <title>{`เรียกเก็บ ${baht(d.billed)}`}</title>
             </rect>
             <rect x={cx + 1} y={y(d.collected)} width={bw} height={H - bottom - y(d.collected)} fill="#059669" rx="2">
-              <title>เก็บได้ {baht(d.collected)}</title>
+              <title>{`เก็บได้ ${baht(d.collected)}`}</title>
             </rect>
             <text x={cx} y={H - 10} textAnchor="middle" fontSize="11" fill="#64748b">{thaiPeriod(d.period)}</text>
           </g>

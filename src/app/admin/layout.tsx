@@ -2,6 +2,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "./actions";
 
+// หลังบ้านอ่าน cookie และฐานข้อมูลทุกครั้ง ไม่ต้องตรวจ instant navigation
+export const instant = false;
+
 const NAV = [
   ["/admin", "แดชบอร์ด"],
   ["/admin/properties", "ทรัพย์สินและห้อง"],
