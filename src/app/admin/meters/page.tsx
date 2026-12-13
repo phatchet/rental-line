@@ -13,21 +13,26 @@ export default async function MetersPage({ searchParams }: PageProps<"/admin/met
   const period = String(sp.period ?? currentPeriod());
   const prev = previousPeriod(period);
 
-  const p = must(await db().from("properties").select("water_mode, electric_mode, water_rate, electric_rate").eq("id", propertyId).single()) as {
+  const [pRes, unitsRes, mastersRes] = await Promise.all([
+    db().from("properties").select("water_mode, electric_mode, water_rate, electric_rate").eq("id", propertyId).single(),
+    db().from("units").select("id, number").eq("property_id", propertyId).order("number"),
+    db().from("master_utility_bills").select("kind, units_used, amount").eq("property_id", propertyId).eq("period", period),
+  ]);
+  const p = must(pRes) as {
     water_mode: string;
     electric_mode: string;
     water_rate: number;
     electric_rate: number;
   };
   const kinds = (["water", "electric"] as const).filter((k) => (k === "water" ? p.water_mode : p.electric_mode) === "master");
-  const units = must(await db().from("units").select("id, number").eq("property_id", propertyId).order("number")) as { id: string; number: string }[];
+  const units = must(unitsRes) as { id: string; number: string }[];
   const readings = units.length
     ? (must(
         await db().from("meter_readings").select("unit_id, period, kind, reading").in("unit_id", units.map((u) => u.id)).in("period", [prev, period]),
       ) as { unit_id: string; period: string; kind: string; reading: number }[])
     : [];
   const get = (u: string, k: string, per: string) => readings.find((r) => r.unit_id === u && r.kind === k && r.period === per)?.reading;
-  const masters = must(await db().from("master_utility_bills").select("kind, units_used, amount").eq("property_id", propertyId).eq("period", period)) as {
+  const masters = must(mastersRes) as {
     kind: string;
     units_used: number | null;
     amount: number;

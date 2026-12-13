@@ -7,15 +7,16 @@ import { Badge, baht, UNIT_STATUS } from "../../ui";
 export default async function UnitPage({ params }: PageProps<"/admin/units/[id]">) {
   await requireAdmin();
   const { id } = await params;
-  const { data: u } = await db().from("units").select("*, properties(name)").eq("id", id).maybeSingle();
-  if (!u) notFound();
-  const leases = must(
-    await db()
+  const [{ data: u }, leasesRes] = await Promise.all([
+    db().from("units").select("*, properties(name)").eq("id", id).maybeSingle(),
+    db()
       .from("leases")
       .select("id, invite_code, monthly_rent, deposit, start_date, end_date, status, tenants(full_name, phone, line_display_name)")
       .eq("unit_id", id)
       .order("created_at", { ascending: false }),
-  ) as unknown as {
+  ]);
+  if (!u) notFound();
+  const leases = must(leasesRes) as unknown as {
     id: string;
     invite_code: string;
     monthly_rent: number;

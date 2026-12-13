@@ -13,7 +13,6 @@ const RANGES = [
 export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
   await requireAdmin();
   const sp = await searchParams;
-  const properties = await listProperties();
   const propertyId = String(sp.property ?? "");
   const months = Number(sp.range ?? 3);
   const now = currentPeriod();
@@ -22,15 +21,17 @@ export default async function Dashboard({ searchParams }: PageProps<"/admin">) {
 
   let unitsQ = db().from("units").select("id, number, status, property_id, properties(name)").order("number");
   if (propertyId) unitsQ = unitsQ.eq("property_id", propertyId);
-  const units = must(await unitsQ) as unknown as { id: string; number: string; status: string; property_id: string; properties: { name: string } }[];
-
   let invQ = db()
     .from("invoices")
     .select("id, period, subtotal, late_fee, late_fee_waived, paid_amount, status, leases!inner(units!inner(number, property_id))")
     .in("period", periods)
     .neq("status", "void");
   if (propertyId) invQ = invQ.eq("leases.units.property_id", propertyId);
-  const invoices = must(await invQ) as unknown as {
+  // ยิงทุก query พร้อมกัน ลดเวลารอ
+  const [properties, unitsRes, invRes] = await Promise.all([listProperties(), unitsQ, invQ]);
+  const units = must(unitsRes) as unknown as { id: string; number: string; status: string; property_id: string; properties: { name: string } }[];
+
+  const invoices = must(invRes) as unknown as {
     id: string;
     period: string;
     subtotal: number;

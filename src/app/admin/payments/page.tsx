@@ -47,10 +47,10 @@ export default async function PaymentsPage() {
     : [];
 
   const urls = new Map<string, string>();
-  for (const p of list) {
-    if (!p.slip_path) continue;
-    const { data } = await db().storage.from("slips").createSignedUrl(p.slip_path, 600);
-    if (data) urls.set(p.id, data.signedUrl);
+  const withSlip = list.filter((p) => p.slip_path);
+  if (withSlip.length) {
+    const { data } = await db().storage.from("slips").createSignedUrls(withSlip.map((p) => p.slip_path!), 600);
+    data?.forEach((d, i) => d.signedUrl && urls.set(withSlip[i].id, d.signedUrl));
   }
 
   return (

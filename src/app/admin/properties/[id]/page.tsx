@@ -9,12 +9,14 @@ import { PropertyForm } from "../property-form";
 export default async function PropertyPage({ params }: PageProps<"/admin/properties/[id]">) {
   await requireAdmin();
   const { id } = await params;
-  const { data: p } = await db().from("properties").select("*").eq("id", id).maybeSingle();
+  const [{ data: p }, unitsRes, rulesRes] = await Promise.all([
+    db().from("properties").select("*").eq("id", id).maybeSingle(),
+    db().from("units").select("id, floor, number, base_rent, status").eq("property_id", id).order("number"),
+    db().from("reminder_rules").select("offset_days, send_hour").eq("property_id", id).order("offset_days"),
+  ]);
   if (!p) notFound();
-  const units = must(
-    await db().from("units").select("id, floor, number, base_rent, status").eq("property_id", id).order("number"),
-  ) as { id: string; floor: string | null; number: string; base_rent: number; status: string }[];
-  const rules = must(await db().from("reminder_rules").select("offset_days, send_hour").eq("property_id", id).order("offset_days")) as {
+  const units = must(unitsRes) as { id: string; floor: string | null; number: string; base_rent: number; status: string }[];
+  const rules = must(rulesRes) as {
     offset_days: number;
     send_hour: number;
   }[];
