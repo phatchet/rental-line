@@ -1,18 +1,12 @@
 import { outstanding } from "@/lib/billing";
 import { db } from "@/lib/server/db";
-import { lineAuthError, verifyIdToken } from "@/lib/server/line";
+import { liffTenant } from "@/lib/server/liff-auth";
 
 // รายการบิลของผู้เช่า (หน้า LIFF)
 export async function POST(req: Request) {
-  const { idToken } = (await req.json().catch(() => ({}))) as { idToken?: string };
-  if (!idToken) return Response.json({ error: "missing token" }, { status: 400 });
-  let sub: string;
-  try {
-    sub = (await verifyIdToken(idToken)).sub;
-  } catch (e) {
-    return Response.json({ error: lineAuthError(e) }, { status: 401 });
-  }
-  const { data: tenant } = await db().from("tenants").select("id, full_name").eq("line_user_id", sub).single();
+  const auth = await liffTenant(req);
+  if (auth instanceof Response) return auth;
+  const { tenant } = auth;
   if (!tenant) return Response.json({ registered: false, invoices: [] });
   const { data } = await db()
     .from("invoices")

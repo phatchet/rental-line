@@ -22,9 +22,11 @@ export default function LiffEntry() {
   if (!showMenu) return <p className="text-sm text-slate-500">กำลังเปิด…</p>;
   return (
     <div className="card space-y-3">
-      <h1 className="text-lg font-semibold">ผู้เช่า</h1>
-      <Link href="/liff/bills" className="btn w-full">ดูบิลของฉัน</Link>
-      <Link href="/liff/register" className="btn-light w-full">ลงทะเบียนห้อง</Link>
+      <h1 className="text-lg font-semibold">เมนูผู้เช่า</h1>
+      <Link href="/liff/bills" className="btn w-full">บิลและชำระเงิน</Link>
+      <Link href="/liff/history" className="btn-light w-full py-2">ประวัติบิล</Link>
+      <Link href="/liff/contract" className="btn-light w-full py-2">สัญญาเช่าและเงินประกัน</Link>
+      <Link href="/liff/register" className="btn-light w-full py-2">ลงทะเบียนห้อง</Link>
     </div>
   );
 }

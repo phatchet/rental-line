@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useLiff } from "../use-liff";
+import { BackToMenu } from "../not-ready";
 
 type Inv = { id: string; period: string; due_date: string; status: string; unit: string; outstanding: number };
 const STATUS: Record<string, string> = { unpaid: "รอชำระ", partial: "ชำระบางส่วน", paid: "ชำระแล้ว" };
@@ -23,6 +24,7 @@ export default function BillsPage() {
 
   return (
     <div className="space-y-3">
+      <BackToMenu />
       <h1 className="text-lg font-semibold">บิลของฉัน</h1>
       {data.invoices.map((i) => (
         <div key={i.id} className="card space-y-2">
@@ -46,6 +48,7 @@ export default function BillsPage() {
         </div>
       ))}
       {data.invoices.length === 0 && <p className="text-sm text-slate-500">ยังไม่มีบิล</p>}
+      <a href="/liff/history" className="block text-center text-sm text-emerald-700">ดูรายละเอียดและประวัติการชำระทั้งหมด</a>
     </div>
   );
 }
