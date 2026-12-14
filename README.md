@@ -30,16 +30,14 @@ Stack: Next.js 16 (App Router) · Supabase (Postgres + Storage) · Vercel (hosti
 
 ทุกปุ่มเปิดหน้า LIFF ซึ่งล็อกอินด้วย LINE อัตโนมัติ ผู้เช่าจึงเห็นเฉพาะข้อมูลของตัวเอง (จับคู่ LINE userId กับผู้เช่าที่ลงทะเบียนไว้)
 
-**ทางที่ 1: รันสคริปต์ (แนะนำ)** ต้องมี `LINE_CHANNEL_ACCESS_TOKEN` และ `NEXT_PUBLIC_LIFF_ID` ใน `.env.local`
+**ทางที่ 1: กดปุ่มในหลังบ้าน (แนะนำ)** เข้า `/admin/line-menu` แล้วกด "ตั้งเมนูผู้เช่าใน LINE OA" ใช้ `LINE_CHANNEL_ACCESS_TOKEN` และ `NEXT_PUBLIC_LIFF_ID` ที่ตั้งไว้ใน Vercel อยู่แล้ว ไม่ต้องคัดลอก token ไปที่อื่น กดซ้ำได้
 
-```bash
-node --env-file=.env.local scripts/richmenu/setup.mjs
-```
+หรือรันสคริปต์จากเครื่องตัวเอง: `node --env-file=.env.local scripts/richmenu/setup.mjs`
 
-สคริปต์สร้างเมนูจากรูป `scripts/richmenu/menu.png` แล้วตั้งเป็นเมนูเริ่มต้นของทุกคน รันซ้ำได้ (ลบอันเก่าให้) ถ้าจะแก้ข้อความบนรูป แก้ `menu.html` แล้วรัน `node scripts/richmenu/render.mjs`
+รูปเมนูอยู่ที่ `public/richmenu.png` ถ้าจะแก้ข้อความบนรูป แก้ `scripts/richmenu/menu.html` แล้วรัน `node scripts/richmenu/render.mjs`
 
 **ทางที่ 2: ตั้งเองใน [LINE OA Manager](https://manager.line.biz/)** → Home → Rich menus → Create
-- Template: แบบ 4 ช่อง (2×2) ขนาดใหญ่, อัปโหลดรูป `scripts/richmenu/menu.png`
+- Template: แบบ 4 ช่อง (2×2) ขนาดใหญ่, อัปโหลดรูป `public/richmenu.png`
 - ช่องบนซ้าย: Link `https://liff.line.me/<LIFF_ID>/bills`
 - ช่องบนขวา: Link `https://liff.line.me/<LIFF_ID>/history`
 - ช่องล่างซ้าย: Link `https://liff.line.me/<LIFF_ID>/contract`

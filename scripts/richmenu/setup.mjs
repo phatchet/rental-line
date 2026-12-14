@@ -54,7 +54,7 @@ for (const old of richmenus.filter((m) => m.name === NAME)) {
 }
 
 const { richMenuId } = await line("POST", `${API}/richmenu`, menu);
-const image = await readFile(fileURLToPath(new URL("menu.png", import.meta.url)));
+const image = await readFile(fileURLToPath(new URL("../../public/richmenu.png", import.meta.url)));
 await line("POST", `https://api-data.line.me/v2/bot/richmenu/${richMenuId}/content`, image, "image/png");
 await line("POST", `${API}/user/all/richmenu/${richMenuId}`);
 console.log("ตั้ง Rich Menu เป็นค่าเริ่มต้นของทุกคนแล้ว:", richMenuId);

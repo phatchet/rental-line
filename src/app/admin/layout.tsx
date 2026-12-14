@@ -11,6 +11,7 @@ const NAV = [
   ["/admin/meters", "จดมิเตอร์"],
   ["/admin/invoices", "บิล"],
   ["/admin/payments", "สลิปรอตรวจ"],
+  ["/admin/line-menu", "เมนู LINE"],
 ] as const;
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {

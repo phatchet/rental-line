@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { clearAdminSession, requireAdmin } from "@/lib/server/auth";
 import { applyPayment, generateInvoices, sendInvoice } from "@/lib/server/billing-service";
 import { db, must } from "@/lib/server/db";
+import { setupTenantRichMenu } from "@/lib/server/richmenu";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string) => Number(str(f, k) || 0);
@@ -201,4 +202,15 @@ export async function rejectPayment(paymentId: string) {
 export async function logout() {
   await clearAdminSession();
   redirect("/login");
+}
+
+export async function setupRichMenuAction(): Promise<{ ok?: string; error?: string }> {
+  await requireAdmin();
+  try {
+    const id = await setupTenantRichMenu();
+    revalidatePath("/admin/line-menu");
+    return { ok: id };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
 }
