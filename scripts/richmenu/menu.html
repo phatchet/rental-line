@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- แม่แบบรูป Rich Menu (2500×1686) แก้ข้อความ/สีแล้วรัน `node scripts/richmenu/render.mjs` เพื่อสร้าง menu.png ใหม่ -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 2500px; height: 1686px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+         gap: 12px; background: #d1fae5; font-family: "IBM Plex Sans Thai", "Loma", "Noto Sans Thai", sans-serif; }
+  .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; background: #fff; color: #064e3b; }
+  .cell.primary { background: #059669; color: #fff; }
+  svg { width: 260px; height: 260px; }
+  h2 { font-size: 120px; font-weight: 700; line-height: 1.1; }
+  p { font-size: 64px; opacity: .75; }
+</style>
+</head>
+<body>
+  <div class="cell primary">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/></svg>
+    <h2>บิล &amp; ชำระเงิน</h2><p>ยอดค้าง · QR PromptPay</p>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h8"/></svg>
+    <h2>ประวัติบิล</h2><p>ทุกเดือน · วันที่ชำระ</p>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11l9-7 9 7v10H3z"/><path d="M9 21v-6h6v6"/></svg>
+    <h2>สัญญา &amp; เงินประกัน</h2><p>วันเริ่มสัญญา · ค่าเช่า</p>
+  </div>
+  <div class="cell">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+    <h2>ลงทะเบียนห้อง</h2><p>ใช้รหัสเชิญจากเจ้าของ</p>
+  </div>
+</body>
+</html>

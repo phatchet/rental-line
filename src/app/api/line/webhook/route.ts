@@ -44,7 +44,9 @@ async function handleEvent(ev: LineEvent) {
       return reply(replyToken, [text(`ยินดีต้อนรับ กรุณาลงทะเบียนผู้เช่าด้วยรหัสเชิญจากเจ้าของ:\n${liffUrl("/liff/register")}`)]);
     }
     if (ev.type === "message") {
-      return reply(replyToken, [text(`ดูบิลทั้งหมด: ${liffUrl("/liff/bills")}\nชำระแล้วส่งรูปสลิปในแชทนี้ได้เลย`)]);
+      return reply(replyToken, [text(
+          `บิลและชำระเงิน: ${liffUrl("/liff/bills")}\nประวัติบิล: ${liffUrl("/liff/history")}\nสัญญาและเงินประกัน: ${liffUrl("/liff/contract")}\nชำระแล้วส่งรูปสลิปในแชทนี้ได้เลย`,
+        )]);
     }
     return;
   }
